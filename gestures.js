@@ -48,19 +48,33 @@ letterB.addCurl(fp.Finger.Thumb, fp.FingerCurl.FullCurl, 0.9);
 
 
 // ============================================================
-// LETTER C — Curved hand forming a C shape
-// All fingers half-curled, hand forms an open arc
+// LETTER C — Wide open arc/curve shape, hand sideways
+// Fingers and thumb curve but DON'T touch — open gap between them.
+// KEY DIFFERENTIATOR vs O: C is MORE OPEN (NoCurl preferred, wider arc)
+//   and hand is oriented sideways (horizontal directions preferred).
+//   O is a closed circle (HalfCurl, tips touching thumb).
+//   Post-processing in index.html checks thumb-index distance.
 // ============================================================
 const letterC = new fp.GestureDescription('C');
 for (let finger of [fp.Finger.Index, fp.Finger.Middle, fp.Finger.Ring, fp.Finger.Pinky]) {
-    letterC.addCurl(finger, fp.FingerCurl.HalfCurl, 1.0);
-    letterC.addCurl(finger, fp.FingerCurl.NoCurl, 0.7);
+    // C is a wide open arc — fingers are more extended than O
+    letterC.addCurl(finger, fp.FingerCurl.NoCurl, 1.0);
+    letterC.addCurl(finger, fp.FingerCurl.HalfCurl, 0.9);
+    // Hand is typically held sideways for C
+    letterC.addDirection(finger, fp.FingerDirection.DiagonalUpRight, 1.0);
+    letterC.addDirection(finger, fp.FingerDirection.DiagonalUpLeft, 1.0);
+    letterC.addDirection(finger, fp.FingerDirection.HorizontalLeft, 0.9);
+    letterC.addDirection(finger, fp.FingerDirection.HorizontalRight, 0.9);
+    letterC.addDirection(finger, fp.FingerDirection.VerticalUp, 0.8);
 }
-letterC.addCurl(fp.Finger.Thumb, fp.FingerCurl.HalfCurl, 1.0);
-letterC.addCurl(fp.Finger.Thumb, fp.FingerCurl.NoCurl, 0.8);
+// Thumb extends out — open gap toward fingers
+letterC.addCurl(fp.Finger.Thumb, fp.FingerCurl.NoCurl, 1.0);
+letterC.addCurl(fp.Finger.Thumb, fp.FingerCurl.HalfCurl, 0.9);
 letterC.addDirection(fp.Finger.Thumb, fp.FingerDirection.DiagonalUpLeft, 1.0);
 letterC.addDirection(fp.Finger.Thumb, fp.FingerDirection.DiagonalUpRight, 1.0);
-letterC.addDirection(fp.Finger.Thumb, fp.FingerDirection.VerticalUp, 0.9);
+letterC.addDirection(fp.Finger.Thumb, fp.FingerDirection.HorizontalLeft, 0.9);
+letterC.addDirection(fp.Finger.Thumb, fp.FingerDirection.HorizontalRight, 0.9);
+letterC.addDirection(fp.Finger.Thumb, fp.FingerDirection.VerticalUp, 0.8);
 
 
 // ============================================================
@@ -81,16 +95,28 @@ letterD.addCurl(fp.Finger.Thumb, fp.FingerCurl.FullCurl, 0.9);
 
 
 // ============================================================
-// LETTER E — All fingertips curled tightly toward palm/thumb
-// KEY DIFFERENTIATOR vs O: E is a tighter curl (FullCurl accepted equally),
-//   no specific direction constraints, thumb FullCurl/HalfCurl.
-//   O is an open circle shape with thumb reaching outward.
+// LETTER E — Rock fist: fingers HalfCurl (bent, tips curling inward)
+// Like A but fingers MORE OPEN (HalfCurl not FullCurl).
+// Thumb folded across front like B/D thumb.
+// CRITICAL: fingerpose direction for HalfCurl fingers is VerticalUp
+//   (MCP→TIP vector goes upward even when tips bend over), NOT down.
+// KEY DIFFERENTIATOR:
+//   vs C/O: HalfCurl weight 1.5 outscores C(0.9) and O(1.0) per finger
+//   vs A/S/M/N/T: Those use FullCurl. E uses HalfCurl (bent, not closed)
+//   vs B: B uses NoCurl (fully straight). E uses HalfCurl (bent)
 // ============================================================
 const letterE = new fp.GestureDescription('E');
 for (let finger of [fp.Finger.Index, fp.Finger.Middle, fp.Finger.Ring, fp.Finger.Pinky]) {
-    letterE.addCurl(finger, fp.FingerCurl.FullCurl, 1.0);
-    letterE.addCurl(finger, fp.FingerCurl.HalfCurl, 0.9);
+    // HalfCurl strongly preferred — fingers bent but NOT fully closed fist
+    letterE.addCurl(finger, fp.FingerCurl.HalfCurl, 1.5);
+    letterE.addCurl(finger, fp.FingerCurl.FullCurl, 0.7);
+    // Direction: fingerpose reports VerticalUp/DiagonalUp for HalfCurl fingers
+    // (MCP-to-TIP vector points upward even though tips bend over)
+    letterE.addDirection(finger, fp.FingerDirection.VerticalUp, 1.0);
+    letterE.addDirection(finger, fp.FingerDirection.DiagonalUpLeft, 1.0);
+    letterE.addDirection(finger, fp.FingerDirection.DiagonalUpRight, 1.0);
 }
+// Thumb folded across front of palm — like B/D thumb (not poking up like T)
 letterE.addCurl(fp.Finger.Thumb, fp.FingerCurl.HalfCurl, 1.0);
 letterE.addCurl(fp.Finger.Thumb, fp.FingerCurl.FullCurl, 0.9);
 
@@ -250,26 +276,26 @@ letterN.addDirection(fp.Finger.Thumb, fp.FingerDirection.DiagonalUpRight, 0.8);
 
 
 // ============================================================
-// LETTER O — All fingers curve to form an O (circle shape)
-// Tips of all fingers meet the thumb tip in a round opening
-// KEY DIFFERENTIATOR vs E: O is an open circle — fingers HalfCurl (1.25)
-//   with thumb NoCurl/HalfCurl reaching out. E is a tight curl with
-//   no shape/direction. O uses direction constraints on all fingers
-//   and a strongly weighted thumb to outscore E.
+// LETTER O — All fingers curve to form a CLOSED circle (O shape)
+// Tips of all fingers meet/touch the thumb tip — very tight
+// KEY DIFFERENTIATOR vs C: O is TIGHTER (HalfCurl/FullCurl preferred),
+//   fingers curl inward to touch thumb. C is wide open arc.
+//   Post-processing in index.html checks thumb-index distance.
 // ============================================================
 const letterO = new fp.GestureDescription('O');
 for (let finger of [fp.Finger.Index, fp.Finger.Middle, fp.Finger.Ring, fp.Finger.Pinky]) {
-    letterO.addCurl(finger, fp.FingerCurl.HalfCurl, 1.25);
-    letterO.addCurl(finger, fp.FingerCurl.FullCurl, 0.5);
+    // O is a tight circle — fingers curled more than C
+    letterO.addCurl(finger, fp.FingerCurl.HalfCurl, 1.0);
+    letterO.addCurl(finger, fp.FingerCurl.FullCurl, 0.8);
     letterO.addDirection(finger, fp.FingerDirection.DiagonalUpLeft, 1.0);
     letterO.addDirection(finger, fp.FingerDirection.DiagonalUpRight, 1.0);
     letterO.addDirection(finger, fp.FingerDirection.VerticalUp, 0.9);
     letterO.addDirection(finger, fp.FingerDirection.HorizontalLeft, 0.8);
     letterO.addDirection(finger, fp.FingerDirection.HorizontalRight, 0.8);
 }
-// Thumb reaches out to meet fingertips — more extended than E
-letterO.addCurl(fp.Finger.Thumb, fp.FingerCurl.HalfCurl, 1.25);
-letterO.addCurl(fp.Finger.Thumb, fp.FingerCurl.NoCurl, 0.9);
+// Thumb meets fingertips — curled inward
+letterO.addCurl(fp.Finger.Thumb, fp.FingerCurl.HalfCurl, 1.0);
+letterO.addCurl(fp.Finger.Thumb, fp.FingerCurl.NoCurl, 0.8);
 letterO.addDirection(fp.Finger.Thumb, fp.FingerDirection.VerticalUp, 1.0);
 letterO.addDirection(fp.Finger.Thumb, fp.FingerDirection.DiagonalUpLeft, 1.0);
 letterO.addDirection(fp.Finger.Thumb, fp.FingerDirection.DiagonalUpRight, 1.0);
@@ -378,20 +404,24 @@ letterS.addDirection(fp.Finger.Thumb, fp.FingerDirection.DiagonalUpRight, 1.0);
 
 
 // ============================================================
-// LETTER T — Fist with thumb peeking up between index and middle
-// KEY DIFFERENTIATOR: Thumb HalfCurl pointing VerticalUp
-//   vs S (Thumb FullCurl diagonal), A (Thumb NoCurl)
+// LETTER T — Tight CLOSED FIST, thumb pressed UP against/behind index
+// KEY DIFFERENTIATOR vs E:
+//   - T: Thumb pokes UP between index+middle, TOUCHING index
+//   - E: Thumb extended DOWN/sideways, NOT touching index
+//   - T: Tight fist (FullCurl only)
+//   vs S (Thumb FullCurl diagonal), A (Thumb NoCurl).
 // ============================================================
 const letterT = new fp.GestureDescription('T');
 for (let finger of [fp.Finger.Index, fp.Finger.Middle, fp.Finger.Ring, fp.Finger.Pinky]) {
+    // T is a tight fist — strictly FullCurl
     letterT.addCurl(finger, fp.FingerCurl.FullCurl, 1.0);
-    letterT.addCurl(finger, fp.FingerCurl.HalfCurl, 0.9);
+    letterT.addCurl(finger, fp.FingerCurl.HalfCurl, 0.5);
 }
-// Thumb peeks up between index and middle — HalfCurl pointing up
+// Thumb pokes UP — the DEFINING feature of T
+// HalfCurl because thumb is pressed against index
 letterT.addCurl(fp.Finger.Thumb, fp.FingerCurl.HalfCurl, 1.25);
-letterT.addDirection(fp.Finger.Thumb, fp.FingerDirection.VerticalUp, 1.0);
-letterT.addDirection(fp.Finger.Thumb, fp.FingerDirection.DiagonalUpLeft, 0.8);
-letterT.addDirection(fp.Finger.Thumb, fp.FingerDirection.DiagonalUpRight, 0.8);
+// VerticalUp ONLY — strictly upward, narrow acceptance
+letterT.addDirection(fp.Finger.Thumb, fp.FingerDirection.VerticalUp, 1.25);
 
 
 // ============================================================

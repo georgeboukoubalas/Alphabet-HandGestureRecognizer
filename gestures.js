@@ -304,49 +304,93 @@ letterO.addDirection(fp.Finger.Thumb, fp.FingerDirection.HorizontalRight, 0.8);
 
 
 // ============================================================
-// LETTER P — Like K but hand points downward
-// Index + middle pointing down, thumb extended down
-// KEY DIFFERENTIATOR: Two fingers NoCurl + pointing DOWN
+// LETTER P — CUSTOM GESTURE (non-standard ASL)
+//   Ring + Pinky extended straight up, Index + Middle + Thumb curled.
+//
+// WHY CUSTOM: Standard ASL "P" (index + middle pointing DOWN) is
+//   frequently misdetected as G, H, or C because downward-pointing
+//   fingers read as horizontal under many camera angles.
+//
+// HOW TO PERFORM:
+//   1. Curl your INDEX finger tightly into your palm
+//   2. Curl your MIDDLE finger tightly into your palm
+//   3. Curl your THUMB down against the curled index/middle
+//   4. Extend your RING finger straight up
+//   5. Extend your PINKY finger straight up
+//   6. It looks like you're holding up your last two fingers ✌️(ring+pinky side)
+//
+// KEY DIFFERENTIATOR — this combination is unique across ALL letters:
+//   vs I: I = pinky only.        P = ring + pinky (two fingers)
+//   vs Y: Y = pinky + thumb.     P = ring + pinky (thumb curled)
+//   vs S: S = index + pinky.     P = ring + pinky (different pair)
+//   vs F: F = middle+ring+pinky. P = ring + pinky only (no middle)
+//   vs W: W = index+middle+ring. P = ring + pinky (different trio)
+//   vs B: B = all four.          P = ring + pinky only
+//   vs all fist letters: P has two fingers extended
 // ============================================================
 const letterP = new fp.GestureDescription('P');
-letterP.addCurl(fp.Finger.Index, fp.FingerCurl.NoCurl, 1.0);
-letterP.addDirection(fp.Finger.Index, fp.FingerDirection.VerticalDown, 1.0);
-letterP.addDirection(fp.Finger.Index, fp.FingerDirection.DiagonalDownLeft, 0.9);
-letterP.addDirection(fp.Finger.Index, fp.FingerDirection.DiagonalDownRight, 0.9);
-letterP.addCurl(fp.Finger.Middle, fp.FingerCurl.NoCurl, 1.0);
-letterP.addDirection(fp.Finger.Middle, fp.FingerDirection.VerticalDown, 1.0);
-letterP.addDirection(fp.Finger.Middle, fp.FingerDirection.DiagonalDownLeft, 0.9);
-letterP.addDirection(fp.Finger.Middle, fp.FingerDirection.DiagonalDownRight, 0.9);
-// Thumb extended downward (between index and middle)
-letterP.addCurl(fp.Finger.Thumb, fp.FingerCurl.NoCurl, 1.0);
-letterP.addCurl(fp.Finger.Thumb, fp.FingerCurl.HalfCurl, 0.9);
-letterP.addDirection(fp.Finger.Thumb, fp.FingerDirection.VerticalDown, 1.0);
-letterP.addDirection(fp.Finger.Thumb, fp.FingerDirection.DiagonalDownLeft, 0.9);
-letterP.addDirection(fp.Finger.Thumb, fp.FingerDirection.DiagonalDownRight, 0.9);
-for (let finger of [fp.Finger.Ring, fp.Finger.Pinky]) {
-    letterP.addCurl(finger, fp.FingerCurl.FullCurl, 1.0);
-    letterP.addCurl(finger, fp.FingerCurl.HalfCurl, 0.9);
-}
+// INDEX finger — fully curled into palm
+letterP.addCurl(fp.Finger.Index, fp.FingerCurl.FullCurl, 1.25);
+letterP.addCurl(fp.Finger.Index, fp.FingerCurl.HalfCurl, 0.8);
+// MIDDLE finger — fully curled into palm
+letterP.addCurl(fp.Finger.Middle, fp.FingerCurl.FullCurl, 1.25);
+letterP.addCurl(fp.Finger.Middle, fp.FingerCurl.HalfCurl, 0.8);
+// RING finger — extended straight up
+letterP.addCurl(fp.Finger.Ring, fp.FingerCurl.NoCurl, 1.25);
+letterP.addDirection(fp.Finger.Ring, fp.FingerDirection.VerticalUp, 1.0);
+letterP.addDirection(fp.Finger.Ring, fp.FingerDirection.DiagonalUpLeft, 0.9);
+letterP.addDirection(fp.Finger.Ring, fp.FingerDirection.DiagonalUpRight, 0.9);
+// PINKY finger — extended straight up
+letterP.addCurl(fp.Finger.Pinky, fp.FingerCurl.NoCurl, 1.25);
+letterP.addDirection(fp.Finger.Pinky, fp.FingerDirection.VerticalUp, 1.0);
+letterP.addDirection(fp.Finger.Pinky, fp.FingerDirection.DiagonalUpLeft, 0.9);
+letterP.addDirection(fp.Finger.Pinky, fp.FingerDirection.DiagonalUpRight, 0.9);
+// THUMB — fully curled against curled fingers
+letterP.addCurl(fp.Finger.Thumb, fp.FingerCurl.FullCurl, 1.25);
+letterP.addCurl(fp.Finger.Thumb, fp.FingerCurl.HalfCurl, 0.8);
 
 
 // ============================================================
-// LETTER Q — Like G but pointing downward (index + thumb down)
-// KEY DIFFERENTIATOR: Index + Thumb NoCurl pointing DOWN, rest curled
+// LETTER Q — CUSTOM GESTURE (non-standard ASL)
+//   Middle finger ONLY extended straight up, everything else curled.
+//
+// WHY CUSTOM: Standard ASL "Q" (index + thumb pointing DOWN) is
+//   frequently misdetected as G, H, or C because downward-pointing
+//   fingers read as horizontal under many camera angles.
+//
+// HOW TO PERFORM:
+//   1. Make a fist
+//   2. Extend ONLY your MIDDLE finger straight up
+//   3. Keep index, ring, pinky curled tightly
+//   4. Keep thumb curled against the side of your fist
+//   5. Only your middle finger should be sticking up
+//
+// KEY DIFFERENTIATOR — this combination is unique across ALL letters:
+//   vs D: D = index only.        Q = middle only (different finger)
+//   vs I: I = pinky only.        Q = middle only (different finger)
+//   vs X: X = index HalfCurl.    Q = middle NoCurl (different finger + curl)
+//   vs R: R = index + middle.    Q = middle only (index curled)
+//   vs U: U = index + middle.    Q = middle only (index curled)
+//   vs all fist letters: Q has one finger extended
 // ============================================================
 const letterQ = new fp.GestureDescription('Q');
-letterQ.addCurl(fp.Finger.Index, fp.FingerCurl.NoCurl, 1.0);
-letterQ.addDirection(fp.Finger.Index, fp.FingerDirection.VerticalDown, 1.0);
-letterQ.addDirection(fp.Finger.Index, fp.FingerDirection.DiagonalDownLeft, 0.9);
-letterQ.addDirection(fp.Finger.Index, fp.FingerDirection.DiagonalDownRight, 0.9);
-letterQ.addCurl(fp.Finger.Thumb, fp.FingerCurl.NoCurl, 1.0);
-letterQ.addCurl(fp.Finger.Thumb, fp.FingerCurl.HalfCurl, 0.9);
-letterQ.addDirection(fp.Finger.Thumb, fp.FingerDirection.VerticalDown, 1.0);
-letterQ.addDirection(fp.Finger.Thumb, fp.FingerDirection.DiagonalDownLeft, 0.9);
-letterQ.addDirection(fp.Finger.Thumb, fp.FingerDirection.DiagonalDownRight, 0.9);
-for (let finger of [fp.Finger.Middle, fp.Finger.Ring, fp.Finger.Pinky]) {
-    letterQ.addCurl(finger, fp.FingerCurl.FullCurl, 1.0);
-    letterQ.addCurl(finger, fp.FingerCurl.HalfCurl, 0.9);
-}
+// INDEX finger — fully curled into palm (KEY: distinguishes from D, U, R)
+letterQ.addCurl(fp.Finger.Index, fp.FingerCurl.FullCurl, 1.25);
+letterQ.addCurl(fp.Finger.Index, fp.FingerCurl.HalfCurl, 0.8);
+// MIDDLE finger — extended straight up (the ONLY extended finger)
+letterQ.addCurl(fp.Finger.Middle, fp.FingerCurl.NoCurl, 1.25);
+letterQ.addDirection(fp.Finger.Middle, fp.FingerDirection.VerticalUp, 1.0);
+letterQ.addDirection(fp.Finger.Middle, fp.FingerDirection.DiagonalUpLeft, 0.9);
+letterQ.addDirection(fp.Finger.Middle, fp.FingerDirection.DiagonalUpRight, 0.9);
+// RING finger — fully curled
+letterQ.addCurl(fp.Finger.Ring, fp.FingerCurl.FullCurl, 1.25);
+letterQ.addCurl(fp.Finger.Ring, fp.FingerCurl.HalfCurl, 0.8);
+// PINKY finger — fully curled
+letterQ.addCurl(fp.Finger.Pinky, fp.FingerCurl.FullCurl, 1.25);
+letterQ.addCurl(fp.Finger.Pinky, fp.FingerCurl.HalfCurl, 0.8);
+// THUMB — fully curled against side of fist
+letterQ.addCurl(fp.Finger.Thumb, fp.FingerCurl.FullCurl, 1.25);
+letterQ.addCurl(fp.Finger.Thumb, fp.FingerCurl.HalfCurl, 0.8);
 
 
 // ============================================================

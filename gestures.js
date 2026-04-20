@@ -13,7 +13,7 @@
 //   2. Add multiple direction alternatives for extended fingers (camera angle varies)
 //   3. Use higher weights (1.25) on distinguishing features between similar letters
 //   4. Don't add direction constraints for fully curled fingers (unreliable data)
-//   5. J and Z excluded (they require motion tracking, not static pose detection)
+//   5. J and Z use custom static gestures (standard ASL requires motion)
 
 
 // ============================================================
@@ -600,12 +600,112 @@ for (let finger of [fp.Finger.Index, fp.Finger.Middle, fp.Finger.Ring]) {
 
 
 // ============================================================
+// LETTER J — CUSTOM STATIC GESTURE (non-standard ASL)
+//   Middle + Ring extended straight up, Index + Pinky + Thumb curled.
+//
+// WHY CUSTOM: Standard ASL "J" requires a motion (drawing the letter
+//   J in the air with the pinky). Motion gestures can't be detected
+//   with Fingerpose's static pose system, so we use a unique static
+//   hand shape instead.
+//
+// HOW TO PERFORM:
+//   1. Curl your INDEX finger tightly into your palm
+//   2. Extend your MIDDLE finger straight up
+//   3. Extend your RING finger straight up
+//   4. Curl your PINKY finger tightly into your palm
+//   5. Curl your THUMB against the curled index/pinky
+//   6. Only your two CENTER fingers (middle + ring) should be up
+//
+// KEY DIFFERENTIATOR — this combination is unique across ALL letters:
+//   vs U: U = index + middle.    J = middle + ring (shifted one finger)
+//   vs P: P = ring + pinky.      J = middle + ring (shifted one finger)
+//   vs V: V = index + middle.    J = middle + ring (different pair)
+//   vs W: W = index+middle+ring. J = middle + ring only (no index)
+//   vs F: F = middle+ring+pinky. J = middle + ring only (no pinky)
+//   vs S: S = index + pinky.     J = middle + ring (completely different)
+//   vs Q: Q = middle only.       J = middle + ring (adds ring)
+//   vs all fist letters: J has two fingers extended
+// ============================================================
+const letterJ = new fp.GestureDescription('J');
+// INDEX finger — fully curled into palm (KEY: distinguishes from U, V, W)
+letterJ.addCurl(fp.Finger.Index, fp.FingerCurl.FullCurl, 1.25);
+letterJ.addCurl(fp.Finger.Index, fp.FingerCurl.HalfCurl, 0.8);
+// MIDDLE finger — extended straight up
+letterJ.addCurl(fp.Finger.Middle, fp.FingerCurl.NoCurl, 1.25);
+letterJ.addDirection(fp.Finger.Middle, fp.FingerDirection.VerticalUp, 1.0);
+letterJ.addDirection(fp.Finger.Middle, fp.FingerDirection.DiagonalUpLeft, 0.9);
+letterJ.addDirection(fp.Finger.Middle, fp.FingerDirection.DiagonalUpRight, 0.9);
+// RING finger — extended straight up
+letterJ.addCurl(fp.Finger.Ring, fp.FingerCurl.NoCurl, 1.25);
+letterJ.addDirection(fp.Finger.Ring, fp.FingerDirection.VerticalUp, 1.0);
+letterJ.addDirection(fp.Finger.Ring, fp.FingerDirection.DiagonalUpLeft, 0.9);
+letterJ.addDirection(fp.Finger.Ring, fp.FingerDirection.DiagonalUpRight, 0.9);
+// PINKY finger — fully curled (KEY: distinguishes from F)
+letterJ.addCurl(fp.Finger.Pinky, fp.FingerCurl.FullCurl, 1.25);
+letterJ.addCurl(fp.Finger.Pinky, fp.FingerCurl.HalfCurl, 0.8);
+// THUMB — fully curled against the curled index/pinky
+letterJ.addCurl(fp.Finger.Thumb, fp.FingerCurl.FullCurl, 1.25);
+letterJ.addCurl(fp.Finger.Thumb, fp.FingerCurl.HalfCurl, 0.8);
+
+
+// ============================================================
+// LETTER Z — CUSTOM STATIC GESTURE (non-standard ASL)
+//   Thumb + Ring + Pinky extended up, Index + Middle curled.
+//
+// WHY CUSTOM: Standard ASL "Z" requires a motion (drawing the letter
+//   Z in the air with the index finger). Motion gestures can't be
+//   detected with Fingerpose's static pose system, so we use a unique
+//   static hand shape instead.
+//
+// HOW TO PERFORM:
+//   1. Curl your INDEX finger tightly into your palm
+//   2. Curl your MIDDLE finger tightly into your palm
+//   3. Extend your RING finger straight up
+//   4. Extend your PINKY finger straight up
+//   5. Extend your THUMB outward (diagonal/sideways)
+//   6. Like the letter P but with your thumb sticking out too
+//
+// KEY DIFFERENTIATOR — this combination is unique across ALL letters:
+//   vs Y: Y = thumb + pinky.          Z = thumb + ring + pinky (adds ring)
+//   vs P: P = ring + pinky.           Z = ring + pinky + thumb (adds thumb)
+//   vs F: F = middle + ring + pinky.  Z = thumb + ring + pinky (no middle)
+//   vs S: S = index + pinky.          Z = thumb + ring + pinky (completely different)
+//   vs B: B = all four + thumb half.  Z = ring + pinky + thumb only
+//   vs W: W = index+middle+ring.      Z = thumb + ring + pinky (different set)
+//   vs all fist letters: Z has three extensions
+// ============================================================
+const letterZ = new fp.GestureDescription('Z');
+// INDEX finger — fully curled into palm (KEY: distinguishes from W, B)
+letterZ.addCurl(fp.Finger.Index, fp.FingerCurl.FullCurl, 1.25);
+letterZ.addCurl(fp.Finger.Index, fp.FingerCurl.HalfCurl, 0.8);
+// MIDDLE finger — fully curled into palm (KEY: distinguishes from F)
+letterZ.addCurl(fp.Finger.Middle, fp.FingerCurl.FullCurl, 1.25);
+letterZ.addCurl(fp.Finger.Middle, fp.FingerCurl.HalfCurl, 0.8);
+// RING finger — extended straight up
+letterZ.addCurl(fp.Finger.Ring, fp.FingerCurl.NoCurl, 1.25);
+letterZ.addDirection(fp.Finger.Ring, fp.FingerDirection.VerticalUp, 1.0);
+letterZ.addDirection(fp.Finger.Ring, fp.FingerDirection.DiagonalUpLeft, 0.9);
+letterZ.addDirection(fp.Finger.Ring, fp.FingerDirection.DiagonalUpRight, 0.9);
+// PINKY finger — extended straight up
+letterZ.addCurl(fp.Finger.Pinky, fp.FingerCurl.NoCurl, 1.25);
+letterZ.addDirection(fp.Finger.Pinky, fp.FingerDirection.VerticalUp, 1.0);
+letterZ.addDirection(fp.Finger.Pinky, fp.FingerDirection.DiagonalUpLeft, 0.9);
+letterZ.addDirection(fp.Finger.Pinky, fp.FingerDirection.DiagonalUpRight, 0.9);
+// THUMB — extended outward (KEY: distinguishes from P which has thumb curled)
+letterZ.addCurl(fp.Finger.Thumb, fp.FingerCurl.NoCurl, 1.25);
+letterZ.addDirection(fp.Finger.Thumb, fp.FingerDirection.DiagonalUpLeft, 1.0);
+letterZ.addDirection(fp.Finger.Thumb, fp.FingerDirection.DiagonalUpRight, 1.0);
+letterZ.addDirection(fp.Finger.Thumb, fp.FingerDirection.HorizontalLeft, 0.9);
+letterZ.addDirection(fp.Finger.Thumb, fp.FingerDirection.HorizontalRight, 0.9);
+
+
+// ============================================================
 // EXPORT — All gesture descriptions for the estimator
-// J and Z excluded (motion-based, can't be detected with static poses)
+// Full 26-letter alphabet (J and Z use custom static gestures)
 // ============================================================
 const aslList = [
     letterA, letterB, letterC, letterD, letterE, letterF, letterG, letterH,
-    letterI, letterK, letterL, letterM, letterN, letterO, letterP,
+    letterI, letterJ, letterK, letterL, letterM, letterN, letterO, letterP,
     letterQ, letterR, letterS, letterT, letterU, letterV, letterW, letterX,
-    letterY
+    letterY, letterZ
 ];

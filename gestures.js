@@ -385,22 +385,48 @@ letterR.addCurl(fp.Finger.Thumb, fp.FingerCurl.HalfCurl, 0.8);
 
 
 // ============================================================
-// LETTER S — Fist with thumb wrapped across front of fingers
-// KEY DIFFERENTIATOR: All five fingers FullCurl, thumb crosses front
-//   Thumb FullCurl + direction DiagonalUp (wrapping across)
-//   vs A (Thumb NoCurl), M (Thumb FullCurl but no direction)
+// LETTER S — CUSTOM GESTURE (non-standard ASL)
+//   "Horns" / "Rock On" sign: Index + Pinky straight up,
+//   Middle + Ring fully curled, Thumb fully curled in.
+//
+// WHY CUSTOM: Standard ASL "S" (closed fist + thumb across) is nearly
+//   identical to T, M, N, A under MediaPipe — all fist variants with
+//   subtle thumb differences that the model can't reliably distinguish.
+//
+// HOW TO PERFORM:
+//   1. Curl your middle and ring fingers tightly into your palm
+//   2. Curl your thumb down against the curled middle/ring fingers
+//   3. Extend your INDEX finger straight up
+//   4. Extend your PINKY finger straight up
+//   5. You should be making the "rock on" / "devil horns" hand sign 🤘
+//
+// KEY DIFFERENTIATOR — this combination is unique across ALL letters:
+//   vs I: I = pinky only.       S = index + pinky (two fingers)
+//   vs Y: Y = pinky + thumb.    S = index + pinky (thumb curled)
+//   vs V/U: V/U = index + middle. S = index + pinky (different pair)
+//   vs K: K = index + middle + thumb. S = index + pinky (no thumb)
+//   vs all fist letters (A/M/N/T): S has two fingers extended
 // ============================================================
 const letterS = new fp.GestureDescription('S');
-for (let finger of [fp.Finger.Index, fp.Finger.Middle, fp.Finger.Ring, fp.Finger.Pinky]) {
-    letterS.addCurl(finger, fp.FingerCurl.FullCurl, 1.0);
-    letterS.addCurl(finger, fp.FingerCurl.HalfCurl, 0.9);
-}
-// Thumb wraps across front — reads as FullCurl or HalfCurl
-letterS.addCurl(fp.Finger.Thumb, fp.FingerCurl.FullCurl, 1.0);
-letterS.addCurl(fp.Finger.Thumb, fp.FingerCurl.HalfCurl, 0.9);
-// Thumb direction crosses diagonally across the front of fist
-letterS.addDirection(fp.Finger.Thumb, fp.FingerDirection.DiagonalUpLeft, 1.0);
-letterS.addDirection(fp.Finger.Thumb, fp.FingerDirection.DiagonalUpRight, 1.0);
+// INDEX finger — extended straight up
+letterS.addCurl(fp.Finger.Index, fp.FingerCurl.NoCurl, 1.25);
+letterS.addDirection(fp.Finger.Index, fp.FingerDirection.VerticalUp, 1.0);
+letterS.addDirection(fp.Finger.Index, fp.FingerDirection.DiagonalUpLeft, 0.9);
+letterS.addDirection(fp.Finger.Index, fp.FingerDirection.DiagonalUpRight, 0.9);
+// MIDDLE finger — fully curled into palm
+letterS.addCurl(fp.Finger.Middle, fp.FingerCurl.FullCurl, 1.25);
+letterS.addCurl(fp.Finger.Middle, fp.FingerCurl.HalfCurl, 0.8);
+// RING finger — fully curled into palm
+letterS.addCurl(fp.Finger.Ring, fp.FingerCurl.FullCurl, 1.25);
+letterS.addCurl(fp.Finger.Ring, fp.FingerCurl.HalfCurl, 0.8);
+// PINKY finger — extended straight up
+letterS.addCurl(fp.Finger.Pinky, fp.FingerCurl.NoCurl, 1.25);
+letterS.addDirection(fp.Finger.Pinky, fp.FingerDirection.VerticalUp, 1.0);
+letterS.addDirection(fp.Finger.Pinky, fp.FingerDirection.DiagonalUpLeft, 0.9);
+letterS.addDirection(fp.Finger.Pinky, fp.FingerDirection.DiagonalUpRight, 0.9);
+// THUMB — fully curled against the middle/ring fingers
+letterS.addCurl(fp.Finger.Thumb, fp.FingerCurl.FullCurl, 1.25);
+letterS.addCurl(fp.Finger.Thumb, fp.FingerCurl.HalfCurl, 0.8);
 
 
 // ============================================================

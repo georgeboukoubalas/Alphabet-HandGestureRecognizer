@@ -21,6 +21,7 @@
         crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/fingerpose@0.1.0/dist/fingerpose.min.js"></script>
     <script src="gestures.js"></script>
+
 </head>
 
 <body>
@@ -30,7 +31,8 @@
         <!-- HEADER -->
         <header class="header" id="header">
             <div class="logo">
-                <span class="logo-text">ASL Language Translator</span>
+                <div class="logo-icon">🤟</div>
+                <span class="logo-text">SAT0RU</span>
             </div>
             <div class="header-status">
                 <span class="status-dot" id="status-dot"></span>
@@ -138,15 +140,93 @@
         const historyStrip = document.getElementById('history-strip');
 
         // ============================
+        // MOTION DETECTION STATE (J / Z)
+        // ============================
+        const MOTION = {
+            BUFFER_SIZE: 30,
+            MIN_FRAMES: 8,
+            MIN_TOTAL_DY_FOR_J: 0.04,
+            MIN_TOTAL_DX_FOR_Z: 0.04,
+            MIN_CURVATURE_FOR_J: 0.006,
+            MIN_Z_TURNS: 2
+        };
+
+        const motionBuffer = [];
+
+        function getIndexTip(landmarks) {
+            return landmarks ? { x: landmarks[8].x, y: landmarks[8].y } : null;
+        }
+
+        function resetMotionBuffer() {
+            motionBuffer.length = 0;
+        }
+
+        function pushMotionPoint(p) {
+            if (!p) return;
+            if (motionBuffer.length > 0) {
+                const last = motionBuffer[motionBuffer.length - 1];
+                p.x = last.x * 0.6 + p.x * 0.4;
+                p.y = last.y * 0.6 + p.y * 0.4;
+            }
+            motionBuffer.push(p);
+            if (motionBuffer.length > MOTION.BUFFER_SIZE) {
+                motionBuffer.shift();
+            }
+        }
+
+        function getMotionTotals() {
+            if (motionBuffer.length < 2) return { dx: 0, dy: 0 };
+            return {
+                dx: motionBuffer[motionBuffer.length - 1].x - motionBuffer[0].x,
+                dy: motionBuffer[motionBuffer.length - 1].y - motionBuffer[0].y
+            };
+        }
+
+        function getMotionCurvature() {
+            if (motionBuffer.length < 3) return 0;
+            let sum = 0, count = 0;
+            for (let i = 1; i < motionBuffer.length - 1; i++) {
+                const a = motionBuffer[i - 1];
+                const b = motionBuffer[i];
+                const c = motionBuffer[i + 1];
+                const v1x = b.x - a.x, v1y = b.y - a.y;
+                const v2x = c.x - b.x, v2y = c.y - b.y;
+                const len1 = Math.hypot(v1x, v1y), len2 = Math.hypot(v2x, v2y);
+                if (len1 < 1e-6 || len2 < 1e-6) continue;
+                const dot = Math.max(-1, Math.min(1, (v1x * v2x + v1y * v2y) / (len1 * len2)));
+                sum += Math.acos(dot);
+                count++;
+            }
+            return count ? sum / count : 0;
+        }
+
+        function detectMotionJ() {
+            if (motionBuffer.length < MOTION.MIN_FRAMES) return false;
+            const { dy } = getMotionTotals();
+            return dy > MOTION.MIN_TOTAL_DY_FOR_J && getMotionCurvature() > MOTION.MIN_CURVATURE_FOR_J;
+        }
+
+        function detectMotionZ() {
+            if (motionBuffer.length < MOTION.MIN_FRAMES) return false;
+            let turns = 0, lastSign = 0;
+            for (let i = 1; i < motionBuffer.length; i++) {
+                const sign = Math.sign(motionBuffer[i].x - motionBuffer[i - 1].x);
+                if (sign !== 0 && lastSign !== 0 && sign !== lastSign) turns++;
+                if (sign !== 0) lastSign = sign;
+            }
+            return turns >= MOTION.MIN_Z_TURNS && Math.abs(getMotionTotals().dx) > MOTION.MIN_TOTAL_DX_FOR_Z;
+        }
+
+        // ============================
         // STATE
         // ============================
         let translatedText = '';
         let lastDetectedLetter = '';
         let stableLetter = '';
         let stableCount = 0;
-        const STABLE_THRESHOLD = 6;       // Frames same letter must be detected before adding
+        const STABLE_THRESHOLD = 6;
         let cooldown = false;
-        const COOLDOWN_MS = 800;           // Minimum ms between letter additions
+        const COOLDOWN_MS = 800;
         let letterHistory = [];
         const MAX_HISTORY = 40;
 
@@ -168,7 +248,6 @@
             const display = translatedText || '';
             textContentEl.innerHTML = escapeHtml(display) + '<span class="cursor-blink"></span>';
 
-            // Word / sentence count
             const words = translatedText.trim().split(/\s+/).filter(Boolean);
             const sentences = translatedText.split(/[.!?]+/).filter(s => s.trim().length > 0);
             wordCountEl.textContent = `${words.length} word${words.length !== 1 ? 's' : ''} · ${sentences.length} sentence${sentences.length !== 1 ? 's' : ''}`;
@@ -201,7 +280,6 @@
         function resetText() {
             translatedText = '';
             renderText();
-            // Clear history strip
             letterHistory = [];
             const labels = historyStrip.querySelectorAll('.h-label');
             historyStrip.innerHTML = '';
@@ -210,7 +288,7 @@
 
         function addSpace() {
             if (translatedText.length === 0) return;
-            if (translatedText.endsWith(' ')) return; // no double space
+            if (translatedText.endsWith(' ')) return;
             translatedText += ' ';
             renderText();
             addToHistory('·');
@@ -241,7 +319,6 @@
             historyStrip.appendChild(el);
             historyStrip.scrollLeft = historyStrip.scrollWidth;
 
-            // Purge old DOM elements
             const letters = historyStrip.querySelectorAll('.history-letter');
             if (letters.length > MAX_HISTORY) letters[0].remove();
         }
@@ -255,7 +332,6 @@
         document.getElementById('btn-undo-word').addEventListener('click', undoWord);
         document.getElementById('btn-copy').addEventListener('click', copyText);
 
-        // Keyboard shortcuts
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Backspace') { e.preventDefault(); backspace(); }
             if (e.key === ' ') { e.preventDefault(); addSpace(); }
@@ -280,7 +356,6 @@
         hands.onResults((results) => {
             frameCount++;
 
-            // Draw
             canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
 
             if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
@@ -289,7 +364,6 @@
 
                 const landmarks = results.multiHandLandmarks[0];
 
-                // Draw skeleton
                 drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, {
                     color: '#818cf8', lineWidth: 3
                 });
@@ -297,38 +371,52 @@
                     color: '#fff', lineWidth: 1, radius: 2
                 });
 
-                // Fingerpose estimation
+                // --- Motion Detection (J / Z) ---
+                const indexTip = getIndexTip(landmarks);
+                if (indexTip) {
+                    pushMotionPoint(indexTip);
+                }
+
                 const pixelLandmarks = landmarks.map(lm => [lm.x * 640, lm.y * 480, lm.z]);
                 const estimatedGestures = GE.estimate(pixelLandmarks, 8.5);
 
-                if (estimatedGestures.gestures.length > 0) {
+                let letter = null;
+                let score = 0;
+                let isMotionGesture = false;
+
+                // Priority 1: Motion-based letters (J and Z) — Instant trigger
+                if (detectMotionJ()) {
+                    letter = 'J';
+                    score = 10;
+                    isMotionGesture = true;
+                    resetMotionBuffer();
+                } else if (detectMotionZ()) {
+                    letter = 'Z';
+                    score = 10;
+                    isMotionGesture = true;
+                    resetMotionBuffer();
+                }
+                // Priority 2: Static gesture estimation
+                else if (estimatedGestures.gestures.length > 0) {
                     const bestMatch = estimatedGestures.gestures.reduce((p, c) =>
                         (p.score > c.score) ? p : c
                     );
+                    letter = bestMatch.name;
+                    score = bestMatch.score;
 
-                    let letter = bestMatch.name;
-
-                    // ── R vs U disambiguation using raw landmark positions ──
-                    // Fingerpose can't tell R from U (both are NoCurl + VerticalUp).
-                    // R has fingers CROSSED, U has them PARALLEL.
-                    // We detect crossing by comparing horizontal finger gap at
-                    // the base (PIP joints) vs the tips:
-                    //   Parallel (U): base gap ≈ tip gap (consistent offset)
-                    //   Crossed (R): tip gap << base gap or sign flips
+                    // --- R vs U disambiguation ---
                     if (letter === 'U' || letter === 'R') {
-                        const indexPIP = landmarks[6];   // Index base joint
-                        const middlePIP = landmarks[10]; // Middle base joint
-                        const indexTIP = landmarks[8];   // Index fingertip
-                        const middleTIP = landmarks[12]; // Middle fingertip
+                        const indexPIP = landmarks[6];
+                        const middlePIP = landmarks[10];
+                        const indexTIP = landmarks[8];
+                        const middleTIP = landmarks[12];
 
                         const baseGap = middlePIP.x - indexPIP.x;
                         const tipGap = middleTIP.x - indexTIP.x;
 
-                        // Sign flip = fingers fully crossed past each other
                         const signFlipped = (baseGap > 0 && tipGap < 0) ||
-                            (baseGap < 0 && tipGap > 0);
+                                            (baseGap < 0 && tipGap > 0);
 
-                        // Ratio < 0.4 = tips are less than 40% as far apart as bases
                         const crossRatio = Math.abs(baseGap) > 0.001
                             ? Math.abs(tipGap) / Math.abs(baseGap)
                             : 1;
@@ -340,64 +428,67 @@
                         }
                     }
 
-                    // ── C vs O disambiguation using raw landmark positions ──
-                    // Fingerpose can't tell C from O (both are HalfCurl curved).
-                    // C has a WIDE GAP between thumb and index (open arc).
-                    // O has thumb and index TOUCHING (closed circle).
-                    // We measure the distance between thumb tip and index tip.
+                    // --- C vs O disambiguation ---
                     if (letter === 'C' || letter === 'O') {
-                        const thumbTIP = landmarks[4];   // Thumb fingertip
-                        const indexTIP = landmarks[8];   // Index fingertip
+                        const thumbTIP = landmarks[4];
+                        const indexTIP = landmarks[8];
 
-                        // Euclidean distance between thumb tip and index tip
                         const dx = thumbTIP.x - indexTIP.x;
                         const dy = thumbTIP.y - indexTIP.y;
                         const tipDistance = Math.sqrt(dx * dx + dy * dy);
 
-                        // O = tips touching/very close (< 0.08 normalized)
-                        // C = tips apart with visible gap (>= 0.08 normalized)
                         if (tipDistance < 0.08) {
                             letter = 'O';
                         } else {
                             letter = 'C';
                         }
                     }
-                    const score = bestMatch.score;
+                }
+
+                if (letter) {
                     const pct = Math.min(100, Math.round((score / 10) * 100));
 
-                    // Update confidence bar
                     confidenceFill.style.width = pct + '%';
                     confidenceValue.textContent = pct + '%';
 
-                    // Update displayed letter
                     if (letterCharEl.textContent !== letter) {
                         letterCharEl.textContent = letter;
                         letterCharEl.classList.remove('pop');
-                        void letterCharEl.offsetWidth; // trigger reflow
+                        void letterCharEl.offsetWidth;
                         letterCharEl.classList.add('pop');
                     }
                     letterScoreEl.textContent = `Score: ${score.toFixed(1)} / 10`;
 
-                    // Stability logic: require N consecutive same-letter frames
-                    if (letter === stableLetter) {
-                        stableCount++;
+                    // --- DUAL PATH: Motion vs Static stability logic ---
+                    if (isMotionGesture) {
+                        // Motion gestures (J, Z) trigger immediately, no stability needed
+                        if (!cooldown) {
+                            addLetter(letter);
+                            cooldown = true;
+                            setTimeout(() => { cooldown = false; }, COOLDOWN_MS);
+                        }
                     } else {
-                        stableLetter = letter;
-                        stableCount = 1;
-                    }
+                        // Static gestures require stability (6 frames)
+                        if (letter === stableLetter) {
+                            stableCount++;
+                        } else {
+                            stableLetter = letter;
+                            stableCount = 1;
+                        }
 
-                    if (stableCount === STABLE_THRESHOLD && !cooldown) {
-                        addLetter(letter);
-                        cooldown = true;
-                        setTimeout(() => { cooldown = false; }, COOLDOWN_MS);
+                        if (stableCount === STABLE_THRESHOLD && !cooldown) {
+                            addLetter(letter);
+                            cooldown = true;
+                            setTimeout(() => { cooldown = false; }, COOLDOWN_MS);
+                        }
                     }
-
                 } else {
                     confidenceFill.style.width = '0%';
                     confidenceValue.textContent = '0%';
                     stableLetter = '';
                     stableCount = 0;
                 }
+
             } else {
                 statusDot.classList.remove('active');
                 statusText.textContent = 'No hand detected';
@@ -407,6 +498,7 @@
                 confidenceValue.textContent = '0%';
                 stableLetter = '';
                 stableCount = 0;
+                resetMotionBuffer();
             }
         });
 
@@ -428,7 +520,6 @@
             statusText.textContent = 'Camera ready';
         });
 
-        // Initial render
         renderText();
     </script>
 
